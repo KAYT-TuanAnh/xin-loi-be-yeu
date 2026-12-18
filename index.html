@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fff0f6" />
+
+    <!-- Open Graph để gửi link qua Messenger / Zalo hiển thị đẹp -->
+    <meta property="og:title" content="Gửi bé yêu đang dỗi Abe 🥺💌" />
+    <meta
+      property="og:description"
+      content="Thư xin lỗi khẩn cấp kèm voucher chuộc lỗi dành riêng cho bé."
+    />
+    <meta property="og:type" content="website" />
+
+    <title>Gửi bé yêu 🥺</title>
+
+    <!-- Google Fonts hỗ trợ tiếng Việt siêu tròn trịa, dễ thương -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Patrick+Hand&family=Quicksand:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Canvas nền: trái tim & cánh hoa rơi nhẹ -->
+    <canvas id="bg-petals-canvas" aria-hidden="true"></canvas>
+
+    <!-- Canvas pháo hoa / mưa trái tim khi bé tha lỗi -->
+    <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+    <!-- Thẻ audio nhạc nền (gắn link file .mp3 trong CONFIG.musicUrl ở script.js) -->
+    <!-- Không dùng autoplay để tránh bị iOS/Android chặn; nhạc sẽ kích hoạt mượt khi chạm lần đầu -->
+    <audio id="bg-music" loop preload="none" playsinline></audio>
+
+    <!-- Nút bật / tắt nhạc nền cố định góc trên phải -->
+    <button
+      type="button"
+      id="music-toggle"
+      class="music-pill"
+      aria-label="Bật hoặc tắt nhạc nền"
+      aria-pressed="false"
+    >
+      <span class="music-pill__icon" id="music-icon" aria-hidden="true">🎵</span>
+      <span class="music-pill__bars" aria-hidden="true">
+        <i></i><i></i><i></i>
+      </span>
+      <span class="music-pill__label" id="music-label">Bật nhạc</span>
+    </button>
+
+    <!-- Nội dung chính -->
+    <main class="app-shell">
+      <!-- ==================== MÀN HÌNH 1: XIN LỖI ==================== -->
+      <section id="intro-screen" class="screen screen--active" aria-live="polite">
+        <article class="card apology-card">
+          <div class="card__ribbon" id="intro-badge">💌 Thư xin lỗi khẩn cấp</div>
+
+          <!-- Khu vực Sticker / Mèo dễ thương (tự đổi biểu cảm theo số lần từ chối) -->
+          <div class="sticker-stage" id="intro-sticker-stage">
+            <div class="sticker-halo" aria-hidden="true"></div>
+            <div id="intro-sticker" class="sticker-box"></div>
+            <span class="mood-tag" id="mood-tag">Đang ngoan ngoãn chờ bé...</span>
+          </div>
+
+          <h1 class="apology-title" id="intro-title">
+            Gửi bé yêu đang dỗi Abe 🥺
+          </h1>
+
+          <p class="apology-text" id="intro-message">
+            Abe sai rồi, đầu óc bị lập trình sẵn Dyadia = bé nên tay nhanh hơn
+            não thả tim nhầm mất tiêu... Abe xin lỗi bé nhiều lắm. Bé tha lỗi
+            cho Abe nha?
+          </p>
+
+          <!-- Khu vực 2 nút tương tác -->
+          <div class="actions" id="actions-group">
+            <button type="button" id="btn-yes" class="btn btn--yes">
+              <span class="btn__text">Tha lỗi cho Abe ❤️</span>
+            </button>
+
+            <button type="button" id="btn-no" class="btn btn--no">
+              <span class="btn__text">Còn lâu nha 😤</span>
+            </button>
+          </div>
+
+          <p class="tiny-note" id="intro-note">
+            Thoát trang là tự động tính tha lỗi cho Abe đó nha 🤭
+          </p>
+        </article>
+      </section>
+
+      <!-- ==================== MÀN HÌNH 2: KẾT QUẢ & DỖ NGỌT ==================== -->
+      <section
+        id="success-screen"
+        class="screen screen--hidden"
+        aria-live="polite"
+      >
+        <div class="success-stack">
+          <!-- Thẻ 1: Thư lời hứa ngọt ngào -->
+          <article class="card letter-card">
+            <div class="card__ribbon card__ribbon--celebrate" id="success-badge">
+              🎉 Bé đã tha lỗi rồi!
+            </div>
+
+            <div class="sticker-stage sticker-stage--small">
+              <div class="sticker-halo sticker-halo--gold" aria-hidden="true"></div>
+              <div id="success-sticker" class="sticker-box"></div>
+            </div>
+
+            <h2 class="success-title" id="success-title">
+              Cảm ơn bé yêu đã tha lỗi cho Abe! 💖
+            </h2>
+
+            <div class="letter-paper">
+              <p class="letter-greeting" id="letter-greeting">Gửi bé yêu của Abe,</p>
+              <div class="letter-body" id="letter-body"></div>
+              <p class="letter-sign" id="letter-sign">— Abe ngố của bé 💘</p>
+            </div>
+          </article>
+
+          <!-- Thẻ 2: Voucher Chuộc Lỗi -->
+          <article class="card voucher-card">
+            <div class="section-head">
+              <span class="section-head__eyebrow">🎁 Độc quyền cho bé</span>
+              <h3 class="section-head__title" id="voucher-heading">
+                Voucher Chuộc Lỗi
+              </h3>
+              <p class="section-head__sub" id="voucher-sub">
+                Chạm vào từng phiếu để chốt đơn ngay, hiệu lực trọn đời!
+              </p>
+            </div>
+
+            <div class="voucher-list" id="voucher-list"></div>
+
+            <div class="voucher-footer">
+              <button type="button" id="btn-replay-confetti" class="btn-link">
+                🎊 Bắn lại pháo hoa trái tim
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Layer chứa tim bay nhỏ khi bấm nút (không gây tràn ngang) -->
+    <div id="floating-fx-layer" aria-hidden="true"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
